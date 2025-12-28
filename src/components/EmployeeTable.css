@@ -1,0 +1,146 @@
+/**
+ * Employee Table Styles
+ */
+
+.table-container {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-card);
+}
+
+.employee-table {
+  min-width: 900px;
+}
+
+.employee-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.employee-table th:first-child {
+  border-top-left-radius: var(--radius-lg);
+}
+
+.employee-table th:last-child {
+  border-top-right-radius: var(--radius-lg);
+}
+
+/* Employee Name Link */
+.employee-name-link {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.employee-name-link:hover {
+  text-decoration: underline;
+}
+
+/* Department Badges */
+.badge-dept-hr {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-dept-accounting {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-dept-engineering {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.badge-dept-marketing {
+  background-color: #fce7f3;
+  color: #9d174d;
+}
+
+.badge-dept-sales {
+  background-color: #ede9fe;
+  color: #5b21b6;
+}
+
+[data-theme="dark"] .badge-dept-hr {
+  background-color: #78350f;
+  color: #fef3c7;
+}
+
+[data-theme="dark"] .badge-dept-accounting {
+  background-color: #1e3a5f;
+  color: #dbeafe;
+}
+
+[data-theme="dark"] .badge-dept-engineering {
+  background-color: #064e3b;
+  color: #d1fae5;
+}
+
+[data-theme="dark"] .badge-dept-marketing {
+  background-color: #831843;
+  color: #fce7f3;
+}
+
+[data-theme="dark"] .badge-dept-sales {
+  background-color: #4c1d95;
+  color: #ede9fe;
+}
+
+/* Salary and Tax ID */
+.salary-value {
+  font-family: monospace;
+  font-weight: 500;
+}
+
+.tax-id-value {
+  font-family: monospace;
+  font-size: 0.875rem;
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+
+.action-view:hover {
+  background-color: var(--color-primary-light);
+}
+
+.action-edit:hover {
+  background-color: var(--color-warning-light);
+}
+
+.action-delete:hover {
+  background-color: var(--color-danger-light);
+}
+
+.no-edit-icon {
+  opacity: 0.5;
+  font-size: 0.875rem;
+}
+
+/* Loading State */
+.table-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  gap: var(--spacing-md);
+  color: var(--text-secondary);
+}
+
+/* Empty State */
+.table-empty {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--text-secondary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
