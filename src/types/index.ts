@@ -9,12 +9,7 @@
 export type Role = "employee" | "manager";
 
 // Department types - determines department-specific permissions
-export type Department =
-  | "HR"
-  | "Accounting"
-  | "Engineering"
-  | "Marketing"
-  | "Sales";
+export type Department = "HR" | "IT" | "ACCT";
 
 /**
  * Employee Interface
@@ -22,15 +17,13 @@ export type Department =
  * Some fields may be hidden based on viewer's permissions.
  */
 export interface Employee {
-  id: string;
-  name: string;
-  dateOfBirth: string;
-  email: string;
-  department: Department;
-  salary: number | null; // null when hidden from viewer
-  taxId: string | null; // null when hidden from viewer
-  role: Role;
-  password?: string; // Only used for authentication, never exposed in API responses
+  EMP_ID: number;
+  FULL_NAME: string;
+  DOB: string; //yyyy-mm-dd
+  EMAIL: string;
+  DEPT_ID: string;
+  SALARY: number;
+  TAX_CODE: string;
 }
 
 /**
@@ -82,7 +75,7 @@ export interface ApiResponse<T> {
  * Login credentials
  */
 export interface LoginCredentials {
-  email: string;
+  employeeId: string;
   password: string;
 }
 

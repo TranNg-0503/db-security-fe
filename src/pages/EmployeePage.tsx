@@ -22,61 +22,36 @@ import "./EmployeePage.css";
 export function EmployeePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, employees } = useAuth();
 
   // State
   const [employee, setEmployee] = useState<Employee | null>(null);
-  const [permissions, setPermissions] = useState<Permissions | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
 
-  /**
-   * Fetch employee data and permissions
-   * The API applies authorization filtering to the response
-   */
   useEffect(() => {
-    const fetchEmployee = async () => {
-      if (!user || !id) return;
-
-      setIsLoading(true);
-      setError("");
-
-      try {
-        // Get employee with permissions from API
-        // AUTHORIZATION: API checks if user can view this employee
-        const response = await api.getEmployeePermissions(user, id);
-
-        if (response.success && response.data) {
-          setEmployee(response.data.employee);
-          setPermissions(response.data.permissions);
-        } else {
-          // AUTHORIZATION DENIED: User cannot view this employee
-          setError(
-            response.error || "You do not have permission to view this employee"
-          );
-        }
-      } catch (err) {
-        setError("An unexpected error occurred");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchEmployee();
-  }, [user, id]);
+    const employee = employees.find(
+      (employee) => employee.EMP_ID === Number(id)
+    );
+    if (employee) {
+      setEmployee(employee);
+    } else {
+      setError("Employee not found");
+    }
+  }, [employees, id]);
 
   /**
    * Handle updating the employee
    */
-  const handleUpdate = async (data: Partial<Employee>) => {
+  const handleUpdate = async (data: Partial<api.CreateEmployeeRequest>) => {
     if (!user || !employee) return;
 
     setIsSubmitting(true);
     try {
-      const response = await api.updateEmployee(user, employee.id, data);
+      const response = await api.updateEmployee(user.EMP_ID, data);
 
       if (response.success && response.data) {
         setEmployee(response.data);
@@ -128,7 +103,7 @@ export function EmployeePage() {
       <div className="employee-page">
         <div className="error-container">
           <span className="error-icon">🔒</span>
-          <h2>Access Denied</h2>
+          <h2>Error</h2>
           <p>{error || "Employee not found"}</p>
           <Link to="/" className="btn-primary">
             Back to Directory
@@ -144,7 +119,7 @@ export function EmployeePage() {
       <nav className="breadcrumb">
         <Link to="/">Employee Directory</Link>
         <span>/</span>
-        <span>{employee.name}</span>
+        <span>{employee.FULL_NAME}</span>
       </nav>
 
       {/* Success Message */}
@@ -157,40 +132,27 @@ export function EmployeePage() {
         {/* Header with Avatar */}
         <div className="employee-header">
           <div className="employee-avatar">
-            {employee.name
-              .split(" ")
+            {employee.FULL_NAME.split(" ")
               .map((n) => n[0])
               .join("")}
           </div>
           <div className="employee-title">
-            <h1>{employee.name}</h1>
+            <h1>{employee.FULL_NAME}</h1>
             <div className="employee-badges">
               <span
-                className={`badge badge-dept-${employee.department.toLowerCase()}`}
+                className={`badge badge-dept-${employee.DEPT_ID.toLowerCase()}`}
               >
-                {employee.department}
-              </span>
-              <span
-                className={`badge ${
-                  employee.role === "manager"
-                    ? "badge-warning"
-                    : "badge-primary"
-                }`}
-              >
-                {employee.role === "manager" ? "👔 Manager" : "👤 Employee"}
+                {employee.DEPT_ID}
               </span>
             </div>
           </div>
 
-          {/* AUTHORIZATION: Edit button only shown if user has permission */}
-          {permissions?.canEdit && (
-            <button
-              onClick={() => setIsEditModalOpen(true)}
-              className="btn-primary edit-btn"
-            >
-              ✏️ Edit Employee
-            </button>
-          )}
+          <button
+            onClick={() => setIsEditModalOpen(true)}
+            className="btn-primary edit-btn"
+          >
+            ✏️ Edit Employee
+          </button>
         </div>
 
         {/* Employee Details */}
@@ -201,31 +163,24 @@ export function EmployeePage() {
             <div className="detail-grid">
               <div className="detail-item">
                 <label>Employee ID</label>
-                <span className="detail-value">{employee.id}</span>
+                <span className="detail-value">{employee.EMP_ID}</span>
               </div>
               <div className="detail-item">
                 <label>Email</label>
                 <span className="detail-value">
-                  <a href={`mailto:${employee.email}`}>{employee.email}</a>
+                  <a href={`mailto:${employee.EMAIL}`}>{employee.EMAIL}</a>
                 </span>
               </div>
               <div className="detail-item">
                 <label>Date of Birth</label>
                 <span className="detail-value">
-                  {new Date(employee.dateOfBirth).toLocaleDateString()}(
-                  {calculateAge(employee.dateOfBirth)} years old)
+                  {new Date(employee.DOB).toLocaleDateString()}(
+                  {calculateAge(employee.DOB)} years old)
                 </span>
               </div>
               <div className="detail-item">
                 <label>Department</label>
-                <span className="detail-value">{employee.department}</span>
-              </div>
-              <div className="detail-item">
-                <label>Role</label>
-                <span className="detail-value">
-                  {employee.role.charAt(0).toUpperCase() +
-                    employee.role.slice(1)}
-                </span>
+                <span className="detail-value">{employee.DEPT_ID}</span>
               </div>
             </div>
           </div>
@@ -237,9 +192,9 @@ export function EmployeePage() {
               <div className="detail-item">
                 <label>Salary</label>
                 {/* AUTHORIZATION: Show salary only if user has permission */}
-                {permissions?.canViewSalary && employee.salary !== null ? (
+                {employee.SALARY !== null ? (
                   <span className="detail-value salary-value">
-                    ${employee.salary.toLocaleString()} / year
+                    ${employee.SALARY.toLocaleString()} / year
                   </span>
                 ) : (
                   <span className="detail-value hidden-field">
@@ -250,8 +205,8 @@ export function EmployeePage() {
               <div className="detail-item">
                 <label>Tax ID</label>
                 {/* AUTHORIZATION: Show tax ID only if user has permission */}
-                {permissions?.canViewTaxId && employee.taxId !== null ? (
-                  <span className="detail-value">{employee.taxId}</span>
+                {employee.TAX_CODE !== null ? (
+                  <span className="detail-value">{employee.TAX_CODE}</span>
                 ) : (
                   <span className="detail-value hidden-field">
                     🔒 Hidden (No Permission)
@@ -259,48 +214,6 @@ export function EmployeePage() {
                 )}
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Permission Info */}
-        <div className="permission-info">
-          <h4>🔐 Your Permissions for this Employee</h4>
-          <div className="permission-list">
-            <span
-              className={`permission-item ${
-                permissions?.canView ? "granted" : "denied"
-              }`}
-            >
-              {permissions?.canView ? "✅" : "❌"} View Basic Info
-            </span>
-            <span
-              className={`permission-item ${
-                permissions?.canViewSalary ? "granted" : "denied"
-              }`}
-            >
-              {permissions?.canViewSalary ? "✅" : "❌"} View Salary
-            </span>
-            <span
-              className={`permission-item ${
-                permissions?.canViewTaxId ? "granted" : "denied"
-              }`}
-            >
-              {permissions?.canViewTaxId ? "✅" : "❌"} View Tax ID
-            </span>
-            <span
-              className={`permission-item ${
-                permissions?.canEdit ? "granted" : "denied"
-              }`}
-            >
-              {permissions?.canEdit ? "✅" : "❌"} Edit Employee
-            </span>
-            <span
-              className={`permission-item ${
-                permissions?.canDelete ? "granted" : "denied"
-              }`}
-            >
-              {permissions?.canDelete ? "✅" : "❌"} Delete Employee
-            </span>
           </div>
         </div>
       </div>
@@ -316,12 +229,11 @@ export function EmployeePage() {
       <Modal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
-        title={`Edit: ${employee.name}`}
+        title={`Edit: ${employee.FULL_NAME}`}
         size="large"
       >
         <EmployeeForm
           employee={employee}
-          permissions={permissions || undefined}
           onSubmit={handleUpdate}
           onCancel={() => setIsEditModalOpen(false)}
           isLoading={isSubmitting}
