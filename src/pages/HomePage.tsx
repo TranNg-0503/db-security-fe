@@ -25,13 +25,15 @@ import { EmployeeForm } from "../components/EmployeeForm";
 import { Modal, ConfirmDialog } from "../components/Modal";
 import "./HomePage.css";
 
+const DEPARTMENTS: string[] = ["HR", "IT", "ACCT"];
+
 export function HomePage() {
-  const { user } = useAuth();
+  const { user, employees } = useAuth();
 
   // State for employees and departments
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [_, setEmployees] = useState<Employee[]>([]);
   const [departments, setDepartments] = useState<DepartmentInfo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   // State for modals
@@ -58,43 +60,6 @@ export function HomePage() {
    * Only HR Manager can view audit logs
    */
   const canViewAuditLogs = user ? canAccessAuditLogs(user) : false;
-
-  /**
-   * Fetch employees and departments on component mount
-   * The API filters data based on user permissions
-   */
-  const fetchData = useCallback(async () => {
-    if (!user) return;
-
-    setIsLoading(true);
-    setError("");
-
-    try {
-      // Fetch employees - API applies authorization filtering
-      const [employeesRes, departmentsRes] = await Promise.all([
-        api.getEmployees(user),
-        api.getDepartments(),
-      ]);
-
-      if (employeesRes.success && employeesRes.data) {
-        setEmployees(employeesRes.data);
-      } else {
-        setError(employeesRes.error || "Failed to load employees");
-      }
-
-      if (departmentsRes.success && departmentsRes.data) {
-        setDepartments(departmentsRes.data);
-      }
-    } catch (err) {
-      setError("An unexpected error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
 
   /**
    * Handle creating a new employee
@@ -189,7 +154,7 @@ export function HomePage() {
    */
   const filteredEmployees = employees.filter((emp) => {
     // Department filter
-    if (departmentFilter !== "all" && emp.department !== departmentFilter) {
+    if (departmentFilter !== "all" && emp.DEPT_ID !== departmentFilter) {
       return false;
     }
 
@@ -197,22 +162,14 @@ export function HomePage() {
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       return (
-        emp.name.toLowerCase().includes(query) ||
-        emp.email.toLowerCase().includes(query) ||
-        emp.id.toLowerCase().includes(query)
+        emp.FULL_NAME.toLowerCase().includes(query) ||
+        emp.EMAIL.toLowerCase().includes(query) ||
+        emp.EMP_ID.toString().includes(query)
       );
     }
 
     return true;
   });
-
-  /**
-   * Get permissions for selected employee (for edit modal)
-   */
-  const getSelectedEmployeePermissions = () => {
-    if (!user || !selectedEmployee) return undefined;
-    return getPermissions(user, selectedEmployee);
-  };
 
   return (
     <div className="home-page">
@@ -220,21 +177,15 @@ export function HomePage() {
       <div className="page-header">
         <div>
           <h1>Employee Directory</h1>
-          <p className="page-subtitle">
-            {user?.department} Department •{" "}
-            {user?.role === "manager" ? "Manager" : "Employee"}
-          </p>
+          <p className="page-subtitle">{user?.DEPT_ID} Department </p>
         </div>
 
-        {/* AUTHORIZATION: Create button only shown if user has permission */}
-        {canCreate && (
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="btn-primary create-btn"
-          >
-            + Add Employee
-          </button>
-        )}
+        <button
+          onClick={() => setIsCreateModalOpen(true)}
+          className="btn-primary create-btn"
+        >
+          + Add Employee
+        </button>
       </div>
 
       {/* Filters and Search */}
@@ -256,9 +207,9 @@ export function HomePage() {
             onChange={(e) => setDepartmentFilter(e.target.value)}
           >
             <option value="all">All Departments</option>
-            {departments.map((dept) => (
-              <option key={dept.id} value={dept.name}>
-                {dept.name}
+            {DEPARTMENTS.map((dept) => (
+              <option key={dept} value={dept}>
+                {dept}
               </option>
             ))}
           </select>
@@ -290,7 +241,7 @@ export function HomePage() {
             <span className="stat-icon">🏢</span>
             <div className="stat-info">
               <span className="stat-value">
-                {employees.filter((e) => e.department === dept.name).length}
+                {employees.filter((e) => e.DEPT_ID === dept.name).length}
               </span>
               <span className="stat-label">{dept.name}</span>
             </div>
@@ -310,33 +261,33 @@ export function HomePage() {
       <div className="permission-legend">
         <h4>🔐 Your Permissions</h4>
         <ul>
-          {user?.department === "HR" && user?.role === "manager" && (
+          {user?.DEPT_ID === "HR" && user?.EMAIL === "manager" && (
             <li className="permission-full">
               ✅ Full access to all employees and audit logs
             </li>
           )}
-          {user?.department === "HR" && user?.role === "employee" && (
+          {user?.DEPT_ID === "HR" && user?.EMAIL === "employee" && (
             <li className="permission-limited">
               ✅ Can edit non-HR employees • 🔒 HR employees: view only
             </li>
           )}
-          {user?.department === "Accounting" && (
+          {user?.DEPT_ID === "Accounting" && (
             <li className="permission-payroll">
               ✅ View all employees with salary/tax info for payroll
             </li>
           )}
-          {user?.department !== "HR" &&
-            user?.department !== "Accounting" &&
-            user?.role === "manager" && (
+          {user?.DEPT_ID !== "HR" &&
+            user?.DEPT_ID !== "Accounting" &&
+            user?.EMAIL === "manager" && (
               <li className="permission-manager">
-                ✅ View {user.department} employees with salary info
+                ✅ View {user.DEPT_ID} employees with salary info
               </li>
             )}
-          {user?.department !== "HR" &&
-            user?.department !== "Accounting" &&
-            user?.role === "employee" && (
+          {user?.DEPT_ID !== "HR" &&
+            user?.DEPT_ID !== "Accounting" &&
+            user?.EMAIL === "employee" && (
               <li className="permission-employee">
-                ✅ View {user.department} employees (no salary info)
+                ✅ View {user.DEPT_ID} employees (no salary info)
               </li>
             )}
         </ul>
@@ -363,12 +314,11 @@ export function HomePage() {
           setIsEditModalOpen(false);
           setSelectedEmployee(null);
         }}
-        title={`Edit Employee: ${selectedEmployee?.name}`}
+        title={`Edit Employee: ${selectedEmployee?.FULL_NAME}`}
         size="large"
       >
         <EmployeeForm
           employee={selectedEmployee}
-          permissions={getSelectedEmployeePermissions()}
           onSubmit={handleUpdate}
           onCancel={() => {
             setIsEditModalOpen(false);

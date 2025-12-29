@@ -3,7 +3,7 @@
  * ===========
  * Authentication page where users enter their credentials.
  * This is where the AUTHENTICATION process begins.
- * 
+ *
  * AUTHENTICATION FLOW:
  * 1. User enters email and password
  * 2. Credentials are sent to the API for validation
@@ -11,11 +11,11 @@
  * 4. On failure, error message is displayed
  */
 
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
-import './LoginPage.css';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import "./LoginPage.css";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -23,9 +23,9 @@ export function LoginPage() {
   const { toggleTheme, isDark } = useTheme();
 
   // Form state
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [employeeId, setEmployeeId] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   /**
    * AUTHENTICATION: Handle login form submission
@@ -33,51 +33,75 @@ export function LoginPage() {
    */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     // Basic validation
-    if (!email || !password) {
-      setError('Please enter both email and password');
+    if (!employeeId || !password) {
+      setError("Please enter both email and password");
       return;
     }
 
     // Attempt authentication
-    const result = await login({ email, password });
+    const result = await login({ employeeId, password });
 
     if (result.success) {
       // Authentication successful - redirect to home
-      navigate('/');
+      navigate("/");
     } else {
       // Authentication failed - show error
-      setError(result.error || 'Login failed. Please try again.');
+      setError(result.error || "Login failed. Please try again.");
     }
   };
 
   // Quick login buttons for demo purposes
   const demoUsers = [
-    { email: 'alice.johnson@company.com', label: 'HR Manager', role: '(Full Access)' },
-    { email: 'bob.smith@company.com', label: 'HR Employee', role: '(Edit Non-HR)' },
-    { email: 'david.brown@company.com', label: 'Accounting Manager', role: '(View + Payroll)' },
-    { email: 'eva.martinez@company.com', label: 'Accounting Employee', role: '(View + Payroll)' },
-    { email: 'grace.kim@company.com', label: 'Engineering Manager', role: '(View Dept + Salary)' },
-    { email: 'henry.wilson@company.com', label: 'Engineering Employee', role: '(View Dept Only)' },
+    {
+      email: "alice.johnson@company.com",
+      label: "HR Manager",
+      role: "(Full Access)",
+    },
+    {
+      email: "bob.smith@company.com",
+      label: "HR Employee",
+      role: "(Edit Non-HR)",
+    },
+    {
+      email: "david.brown@company.com",
+      label: "Accounting Manager",
+      role: "(View + Payroll)",
+    },
+    {
+      email: "eva.martinez@company.com",
+      label: "Accounting Employee",
+      role: "(View + Payroll)",
+    },
+    {
+      email: "grace.kim@company.com",
+      label: "Engineering Manager",
+      role: "(View Dept + Salary)",
+    },
+    {
+      email: "henry.wilson@company.com",
+      label: "Engineering Employee",
+      role: "(View Dept Only)",
+    },
   ];
 
-  const handleQuickLogin = (userEmail: string) => {
-    setEmail(userEmail);
-    setPassword('password123');
-    setError('');
+  const handleQuickLogin = (empId: string) => {
+    setEmployeeId(empId);
+    setPassword("password123");
+    setError("");
   };
 
   return (
     <div className="login-page">
       {/* Theme Toggle */}
-      <button 
-        onClick={toggleTheme} 
+      <button
+        onClick={toggleTheme}
         className="theme-toggle-btn"
-        title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+        title={`Switch to ${isDark ? "light" : "dark"} mode`}
       >
-        {isDark ? '☀️' : '🌙'}
+        {isDark ? "☀️" : "🌙"}
       </button>
 
       <div className="login-container">
@@ -90,24 +114,18 @@ export function LoginPage() {
           </div>
 
           {/* Error Message */}
-          {error && (
-            <div className="message message-error">
-              {error}
-            </div>
-          )}
+          {error && <div className="message message-error">{error}</div>}
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="login-form">
             <div className="form-group">
               <label htmlFor="email">Email</label>
               <input
-                type="email"
-                id="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
+                id="employeeId"
+                value={employeeId}
+                onChange={(e) => setEmployeeId(e.target.value)}
+                placeholder="Enter your employee ID"
                 disabled={isLoading}
-                autoComplete="email"
               />
             </div>
 
@@ -124,8 +142,8 @@ export function LoginPage() {
               />
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn-primary login-btn"
               disabled={isLoading}
             >
@@ -135,7 +153,7 @@ export function LoginPage() {
                   Signing in...
                 </>
               ) : (
-                'Sign In'
+                "Sign In"
               )}
             </button>
           </form>
@@ -164,15 +182,24 @@ export function LoginPage() {
         <div className="permission-reference">
           <h3>📋 Permission Reference</h3>
           <ul>
-            <li><strong>Regular Employee:</strong> View same dept (no salary)</li>
-            <li><strong>Department Manager:</strong> View same dept (with salary)</li>
-            <li><strong>HR Employee:</strong> View/Edit all (except HR dept)</li>
-            <li><strong>HR Manager:</strong> View/Edit ALL + Monitor HR edits</li>
-            <li><strong>Accounting:</strong> View same dept + Payroll info of all</li>
+            <li>
+              <strong>Regular Employee:</strong> View same dept (no salary)
+            </li>
+            <li>
+              <strong>Department Manager:</strong> View same dept (with salary)
+            </li>
+            <li>
+              <strong>HR Employee:</strong> View/Edit all (except HR dept)
+            </li>
+            <li>
+              <strong>HR Manager:</strong> View/Edit ALL + Monitor HR edits
+            </li>
+            <li>
+              <strong>Accounting:</strong> View same dept + Payroll info of all
+            </li>
           </ul>
         </div>
       </div>
     </div>
   );
 }
-

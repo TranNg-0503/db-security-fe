@@ -8,26 +8,18 @@
 import React, { useState, useEffect } from "react";
 import type { Employee, Department, Role, Permissions } from "../types";
 import "./EmployeeForm.css";
+import type { CreateEmployeeRequest } from "../api/mockApi";
 
 interface EmployeeFormProps {
   employee?: Employee | null; // Existing employee for edit mode, null for create
   permissions?: Permissions; // Permissions to control field access
-  onSubmit: (data: Partial<Employee>) => Promise<void>;
+  onSubmit: (data: Partial<CreateEmployeeRequest>) => Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
 }
 
 // Available departments for selection
-const DEPARTMENTS: Department[] = [
-  "HR",
-  "Accounting",
-  "Engineering",
-  "Marketing",
-  "Sales",
-];
-
-// Available roles for selection
-const ROLES: Role[] = ["employee", "manager"];
+const DEPARTMENTS: Department[] = ["HR", "IT", "ACCT"];
 
 export function EmployeeForm({
   employee,
@@ -44,7 +36,6 @@ export function EmployeeForm({
     department: "Engineering" as Department,
     salary: "",
     taxId: "",
-    role: "employee" as Role,
     password: "",
   });
   const [error, setError] = useState("");
@@ -56,13 +47,12 @@ export function EmployeeForm({
   useEffect(() => {
     if (employee) {
       setFormData({
-        name: employee.name,
-        dateOfBirth: employee.dateOfBirth,
-        email: employee.email,
-        department: employee.department,
-        salary: employee.salary?.toString() || "",
-        taxId: employee.taxId || "",
-        role: employee.role,
+        name: employee.FULL_NAME,
+        dateOfBirth: employee.DOB,
+        email: employee.EMAIL,
+        department: employee.DEPT_ID as Department,
+        salary: employee.SALARY?.toString() || "",
+        taxId: employee.TAX_CODE || "",
         password: "",
       });
     }
@@ -112,12 +102,13 @@ export function EmployeeForm({
 
     if (!validateForm()) return;
 
-    const submitData: Partial<Employee> = {
-      name: formData.name.trim(),
-      dateOfBirth: formData.dateOfBirth,
+    const submitData: Partial<CreateEmployeeRequest> = {
+      full_name: formData.name.trim(),
+      dob: formData.dateOfBirth,
       email: formData.email.trim(),
-      department: formData.department,
-      role: formData.role,
+      dept: formData.department,
+      tax_code: formData.taxId.trim(),
+      oracle_password: formData.password.trim(),
     };
 
     // Only include salary if user can edit/view it
@@ -127,12 +118,12 @@ export function EmployeeForm({
 
     // Only include taxId if user can edit/view it
     if (!permissions || permissions.canViewTaxId) {
-      submitData.taxId = formData.taxId.trim();
+      submitData.tax_code = formData.taxId.trim();
     }
 
     // Include password only for new employees
     if (!isEditMode && formData.password) {
-      submitData.password = formData.password;
+      submitData.oracle_password = formData.password.trim();
     }
 
     try {
@@ -140,26 +131,6 @@ export function EmployeeForm({
     } catch (err) {
       setError("Failed to save employee. Please try again.");
     }
-  };
-
-  /**
-   * AUTHORIZATION: Determine if a field should be disabled
-   * Fields are disabled if user doesn't have edit permission
-   */
-  const isFieldDisabled = (fieldName: string): boolean => {
-    if (isLoading) return true;
-
-    // In create mode, all fields are enabled (only HR can create)
-    if (!isEditMode) return false;
-
-    // In edit mode, check permissions
-    if (!permissions?.canEdit) return true;
-
-    // Special handling for salary and taxId fields
-    if (fieldName === "salary" && !permissions?.canViewSalary) return true;
-    if (fieldName === "taxId" && !permissions?.canViewTaxId) return true;
-
-    return false;
   };
 
   return (
@@ -176,7 +147,6 @@ export function EmployeeForm({
             name="name"
             value={formData.name}
             onChange={handleChange}
-            disabled={isFieldDisabled("name")}
             placeholder="Enter full name"
           />
         </div>
@@ -190,7 +160,6 @@ export function EmployeeForm({
             name="email"
             value={formData.email}
             onChange={handleChange}
-            disabled={isFieldDisabled("email")}
             placeholder="Enter email address"
           />
         </div>
@@ -204,7 +173,6 @@ export function EmployeeForm({
             name="dateOfBirth"
             value={formData.dateOfBirth}
             onChange={handleChange}
-            disabled={isFieldDisabled("dateOfBirth")}
           />
         </div>
 
@@ -216,29 +184,10 @@ export function EmployeeForm({
             name="department"
             value={formData.department}
             onChange={handleChange}
-            disabled={isFieldDisabled("department")}
           >
             {DEPARTMENTS.map((dept) => (
               <option key={dept} value={dept}>
                 {dept}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Role Field */}
-        <div className="form-group">
-          <label htmlFor="role">Role *</label>
-          <select
-            id="role"
-            name="role"
-            value={formData.role}
-            onChange={handleChange}
-            disabled={isFieldDisabled("role")}
-          >
-            {ROLES.map((role) => (
-              <option key={role} value={role}>
-                {role.charAt(0).toUpperCase() + role.slice(1)}
               </option>
             ))}
           </select>
@@ -257,7 +206,6 @@ export function EmployeeForm({
               name="salary"
               value={formData.salary}
               onChange={handleChange}
-              disabled={isFieldDisabled("salary")}
               placeholder="Enter salary"
               min="0"
             />
@@ -277,7 +225,6 @@ export function EmployeeForm({
               name="taxId"
               value={formData.taxId}
               onChange={handleChange}
-              disabled={isFieldDisabled("taxId")}
               placeholder="Enter tax ID"
             />
           </div>
@@ -310,11 +257,7 @@ export function EmployeeForm({
         >
           Cancel
         </button>
-        <button
-          type="submit"
-          className="btn-primary"
-          disabled={isLoading || (isEditMode && !permissions?.canEdit)}
-        >
+        <button type="submit" className="btn-primary" disabled={isLoading}>
           {isLoading
             ? "Saving..."
             : isEditMode
@@ -322,13 +265,6 @@ export function EmployeeForm({
             : "Create Employee"}
         </button>
       </div>
-
-      {/* Permission Notice */}
-      {isEditMode && !permissions?.canEdit && (
-        <p className="permission-notice">
-          ⚠️ You don't have permission to edit this employee's information.
-        </p>
-      )}
     </form>
   );
 }

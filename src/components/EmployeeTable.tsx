@@ -52,7 +52,6 @@ export function EmployeeTable({
             <th>Name</th>
             <th>Email</th>
             <th>Department</th>
-            <th>Role</th>
             <th>Salary</th>
             <th>Tax ID</th>
             <th>Actions</th>
@@ -60,49 +59,31 @@ export function EmployeeTable({
         </thead>
         <tbody>
           {employees.map((employee) => {
-            /**
-             * AUTHORIZATION: Calculate permissions for each employee
-             * This determines what actions the current user can perform
-             */
-            const permissions: Permissions | null = user
-              ? getPermissions(user, employee)
-              : null;
-
             return (
-              <tr key={employee.id}>
-                <td>{employee.id}</td>
+              <tr key={employee.EMP_ID}>
+                <td>{employee.EMP_ID}</td>
                 <td>
                   <Link
-                    to={`/employee/${employee.id}`}
+                    to={`/employee/${employee.EMP_ID}`}
                     className="employee-name-link"
                   >
-                    {employee.name}
+                    {employee.FULL_NAME}
                   </Link>
                 </td>
-                <td>{employee.email}</td>
+                <td>{employee.EMAIL}</td>
                 <td>
                   <span
-                    className={`badge badge-dept-${employee.department.toLowerCase()}`}
+                    className={`badge badge-dept-${employee.DEPT_ID.toLowerCase()}`}
                   >
-                    {employee.department}
+                    {employee.DEPT_ID}
                   </span>
                 </td>
-                <td>
-                  <span
-                    className={`badge ${
-                      employee.role === "manager"
-                        ? "badge-warning"
-                        : "badge-primary"
-                    }`}
-                  >
-                    {employee.role === "manager" ? "👔 Manager" : "👤 Employee"}
-                  </span>
-                </td>
+
                 <td>
                   {/* AUTHORIZATION: Show salary only if permitted */}
-                  {employee.salary !== null ? (
+                  {employee.SALARY !== null ? (
                     <span className="salary-value">
-                      ${employee.salary.toLocaleString()}
+                      ${employee.SALARY.toLocaleString()}
                     </span>
                   ) : (
                     <span className="hidden-field">Hidden</span>
@@ -110,8 +91,8 @@ export function EmployeeTable({
                 </td>
                 <td>
                   {/* AUTHORIZATION: Show tax ID only if permitted */}
-                  {employee.taxId !== null ? (
-                    <span className="tax-id-value">{employee.taxId}</span>
+                  {employee.TAX_CODE !== null ? (
+                    <span className="tax-id-value">{employee.TAX_CODE}</span>
                   ) : (
                     <span className="hidden-field">Hidden</span>
                   )}
@@ -120,7 +101,7 @@ export function EmployeeTable({
                   <div className="action-buttons">
                     {/* View button - always shown if can view */}
                     <Link
-                      to={`/employee/${employee.id}`}
+                      to={`/employee/${employee.EMP_ID}`}
                       className="btn-icon action-view"
                       title="View details"
                     >
@@ -128,7 +109,7 @@ export function EmployeeTable({
                     </Link>
 
                     {/* AUTHORIZATION: Edit button - only shown if user can edit */}
-                    {permissions?.canEdit && onEdit && (
+                    {onEdit && (
                       <button
                         onClick={() => onEdit(employee)}
                         className="btn-icon action-edit"
@@ -139,7 +120,7 @@ export function EmployeeTable({
                     )}
 
                     {/* AUTHORIZATION: Delete button - only shown if user can delete */}
-                    {permissions?.canDelete && onDelete && (
+                    {onDelete && (
                       <button
                         onClick={() => onDelete(employee)}
                         className="btn-icon action-delete"
@@ -147,13 +128,6 @@ export function EmployeeTable({
                       >
                         🗑️
                       </button>
-                    )}
-
-                    {/* Show lock icon if user cannot edit */}
-                    {!permissions?.canEdit && (
-                      <span className="no-edit-icon" title="No edit permission">
-                        🔒
-                      </span>
                     )}
                   </div>
                 </td>

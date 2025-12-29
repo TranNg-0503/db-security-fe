@@ -43,12 +43,12 @@
   color: #92400e;
 }
 
-.badge-dept-accounting {
+.badge-dept-acct {
   background-color: #dbeafe;
   color: #1e40af;
 }
 
-.badge-dept-engineering {
+.badge-dept-it {
   background-color: #d1fae5;
   color: #065f46;
 }
@@ -143,4 +143,3 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
 }
-
